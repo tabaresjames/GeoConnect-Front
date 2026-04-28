@@ -1,50 +1,74 @@
-# Welcome to your Expo app 👋
+# GeoConnect Frontend 🌍
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicación móvil turística desarrollada con React Native y Expo.
 
-## Get started
+## Tecnologías utilizadas
 
-1. Install dependencies
+- React Native
+- Expo
+- TypeScript
+- Expo Router
+- AsyncStorage
 
-   ```bash
-   npm install
-   ```
+## Funcionalidades actuales
 
-2. Start the app
+✅ Login UI  
+✅ Home de lugares turísticos  
+✅ Navegación dinámica  
+✅ Favoritos persistentes  
+✅ Rating de lugares  
+✅ Pantalla detalle  
+✅ Comentarios mock  
 
-   ```bash
-   npx expo start
-   ```
+## Funcionalidades pendientes
 
-In the output, you'll find options to open the app in a
+🔄 Integración backend (.NET API)  
+🔄 JWT Authentication  
+🔄 Consumo de lugares reales  
+🔄 Mapa interactivo  
+🔄 Galería de imágenes  
+🔄 Comentarios reales desde API  
+🔄 Categorías y filtros  
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Instalación
 
 ```bash
-npm run reset-project
-```
+npm install
+npx expo start
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
 
-## Learn more
+---
 
-To learn more about developing your project with Expo, look at the following resources:
+# 🧠 PARTE 5 — SEGUIMIENTO DEL PROYECTO
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
 
-## Join the community
+---
 
-Join our community of developers creating universal apps.
+# ✅ FRONTEND — COMPLETADO
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```text id="7g4e7r"
+✔ Login UI
+✔ Home
+✔ Cards
+✔ Favoritos
+✔ Rating
+✔ Detalle
+✔ Comentarios
+✔ Navegación
+
+🔄 FRONTEND — PENDIENTE
+
+🔄 Mapa
+🔄 Galería
+🔄 Animaciones avanzadas
+
+🔵 BACKEND — POR CONECTAR
+
+🔵 Login JWT
+🔵 Lugares reales
+🔵 Comentarios reales
+🔵 Favoritos BD
+🔵 Categorías
+🔵 Filtros
+🔵 Ubicaciones reales
+🔄 Diseño responsive fino
