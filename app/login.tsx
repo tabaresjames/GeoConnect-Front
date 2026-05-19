@@ -1,14 +1,22 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, TextInput, TouchableOpacity, Image, Animated, StyleSheet, Dimensions } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Image, Animated, StyleSheet, Dimensions, Alert } from "react-native";
 import { Video, ResizeMode } from "expo-av";
 import { useRouter } from "expo-router";
+import { login } from "../src/services/authService";
+import { useAuth } from "../src/context/AuthContext";
 
 const { width } = Dimensions.get("window");
-
 
 export default function Index() {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  
+  // Contexto y Estados del Login
+  const { login: saveLogin } = useAuth();
+  const [correo, setCorreo] = useState("");
+  const [contrasena, setContrasena] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
   const fadeAnim = React.useRef(new Animated.Value(1)).current;
   const scaleAnim = React.useRef(new Animated.Value(1)).current;
   
@@ -32,6 +40,44 @@ export default function Index() {
     return () => clearTimeout(timer);
   }, []);
 
+  // Función para manejar el inicio de sesión
+  const handleLogin = async () => {
+    try {
+      if (!correo || !contrasena) {
+        Alert.alert(
+          "Campos requeridos",
+          "Debes completar todos los campos"
+        );
+        return;
+      }
+
+      setIsLoading(true);
+
+      const response = await login({
+        correo,
+        contrasena,
+      });
+
+      // Guardar token globalmente
+      await saveLogin(response.token);
+
+      Alert.alert(
+        "Bienvenido",
+        response.mensaje
+      );
+
+      router.replace("/home");
+
+    } catch (error: any) {
+      Alert.alert(
+        "Error",
+        error?.mensaje || "No se pudo iniciar sesión"
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <View style={{ flex: 1, backgroundColor: "#0f172a" }}>
       
@@ -42,7 +88,7 @@ export default function Index() {
           { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }
         ]}>
           <Image
-            source={require("../../assets/images/airplane.gif")}
+            source={require("../assets/images/airplane.gif")}
             style={styles.splashAirplane}
             resizeMode="contain"
           />
@@ -58,7 +104,7 @@ export default function Index() {
           
           {/* VIDEO COMO FONDO */}
           <Video
-            source={require("../../assets/images/world2.mp4")}
+            source={require("../assets/images/world2.mp4")}
             resizeMode={ResizeMode.COVER}
             shouldPlay
             isLooping
@@ -74,12 +120,12 @@ export default function Index() {
             
             {/* HEADER ESTÉTICO */}
             <View style={styles.headerContainer}>
-              <View flex={1}>
+              <View style={{ flex: 1 }}>
                 <Text style={styles.welcomeText}>Bienvenido a</Text>
                 <Text style={styles.brandText}>GeoConnect</Text>
               </View>
               <Image
-                source={require("../../assets/images/earth.gif")}
+                source={require("../assets/images/earth.gif")}
                 style={styles.earthGif}
               />
             </View>
@@ -89,22 +135,35 @@ export default function Index() {
                 placeholder="Correo electrónico"
                 placeholderTextColor="#64748b"
                 style={styles.input}
+                value={correo}
+                onChangeText={setCorreo}
+                autoCapitalize="none"
               />
               <TextInput
                 placeholder="Contraseña"
                 placeholderTextColor="#64748b"
                 secureTextEntry
                 style={styles.input}
+                value={contrasena}
+                onChangeText={setContrasena}
               />
             </View>
 
-            <TouchableOpacity activeOpacity={0.8} style={styles.buttonPrimary} onPress={() => router.push("/home")}>
-              <Text style={styles.buttonText}>Iniciar sesión</Text>
+            <TouchableOpacity 
+              activeOpacity={0.8} 
+              style={styles.buttonPrimary} 
+              onPress={handleLogin}
+              disabled={isLoading} // Evita múltiples clics mientras carga
+            >
+              <Text style={styles.buttonText}>
+                {isLoading ? "Ingresando..." : "Iniciar sesión"}
+              </Text>
             </TouchableOpacity>
 
-            <TouchableOpacity activeOpacity={0.7} style={styles.buttonSecondary} onPress={() => router.push("/crear-cuenta")}>
+
+           {<TouchableOpacity activeOpacity={0.7} style={styles.buttonSecondary} onPress={() => router.push("/crear-cuenta")}>
               <Text style={[styles.buttonText, { color: "#3b82f6" }]}>Crear una cuenta</Text>
-            </TouchableOpacity>
+            </TouchableOpacity>}
 
           </View>
         </View>
@@ -163,17 +222,11 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "white",
   },
-  earthContainer: {
-    backgroundColor: "rgba(59, 130, 246, 0.1)",
-    borderRadius: 40,
-    padding: 5,
-  },
   earthGif: {
-  width: 65,
-  height: 65,
-  borderRadius: 50,
-  backgroundColor: "rgba(59, 130, 246, 0.1)",
-  padding: 5,
+    width: 65,
+    height: 65,
+    borderRadius: 50,
+    backgroundColor: "rgba(59, 130, 246, 0.1)",
   },
   inputContainer: {
     marginBottom: 10,
@@ -209,6 +262,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginTop: 15,
+    backgroundColor: "#fffaf0ed",
   },
   buttonText: {
     color: "white",

@@ -51,7 +51,7 @@ export default function LugarDetalle() {
         <Text style={styles.title}>{lugar.nombre}</Text>
         <Text style={styles.location}>📍 {lugar.ubicacion}</Text>
         <Text style={styles.description}>
-          {lugar.descripcion || "Este es uno de los destinos turísticos más visitados. Ideal para explorar y disfrutar."}
+          {/* {lugar.descripcion || "Este es uno de los destinos turísticos más visitados. Ideal para explorar y disfrutar."} */}
         </Text>
 
         <View style={styles.divider} />

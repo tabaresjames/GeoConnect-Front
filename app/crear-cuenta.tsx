@@ -1,20 +1,27 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, TextInput, TouchableOpacity, Image, Animated, StyleSheet, Dimensions } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Image, Animated, StyleSheet, Dimensions, Alert } from "react-native";
 import { Video, ResizeMode } from "expo-av";
 import { useRouter } from "expo-router";
+import { register } from "../src/services/authService";
+import { RegisterRequest } from "../src/types/auth"; // 🔥 Importación del tipo agregada
 
 const { width } = Dimensions.get("window");
 
-
-export default function Index() {
+export default function CrearCuenta() {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  
+  // 🔥 Estados exactos según la instrucción (sin apellido)
+  const [nombre, setNombre] = useState("");
+  const [correo, setCorreo] = useState("");
+  const [contrasena, setContrasena] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
   const fadeAnim = React.useRef(new Animated.Value(1)).current;
   const scaleAnim = React.useRef(new Animated.Value(1)).current;
   
   useEffect(() => {
     const timer = setTimeout(() => {
-      // Animación combinada: desvanecimiento y ligero aumento de tamaño
       Animated.parallel([
         Animated.timing(fadeAnim, {
           toValue: 0,
@@ -27,35 +34,55 @@ export default function Index() {
           useNativeDriver: true,
         })
       ]).start(() => setLoading(false));
-    }, 2500); // 2.5 segundos para que se aprecie bien el avión
+    }, 2500);
 
     return () => clearTimeout(timer);
   }, []);
 
+  // 🔥 FUNCIÓN REAL DE REGISTRO
+  const handleRegister = async () => {
+    try {
+      if (!nombre || !correo || !contrasena) {
+        Alert.alert(
+          "Campos requeridos",
+          "Completa toda la información"
+        );
+        return;
+      }
+
+      setIsLoading(true);
+
+      // Aquí armamos el objeto con el tipo RegisterRequest implícito para la función
+      const datosRegistro: RegisterRequest = {
+        nombre,
+        correo,
+        contrasena,
+      };
+
+      const response = await register(datosRegistro);
+
+      Alert.alert(
+        "Cuenta creada",
+        response.mensaje
+      );
+
+      router.replace("/login"); // 🔥 Redirección exacta a /login
+
+    } catch (error: any) {
+      Alert.alert(
+        "Error",
+        error?.mensaje || "No se pudo crear la cuenta"
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <View style={{ flex: 1, backgroundColor: "#0f172a" }}>
-      
-      {/* PANTALLA DE ENTRADA (SPLASH) */}
-      {loading && (
-        <Animated.View style={[
-          styles.splashOverlay, 
-          { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }
-        ]}>
-          <Image
-            source={require("../assets/images/airplane.gif")}
-            style={styles.splashAirplane}
-            resizeMode="contain"
-          />
-          <Text style={styles.splashText}>GeoConnect</Text>
-          <View style={styles.loaderLine} />
-        </Animated.View>
-      )}
-
       <View style={{ flex: 1, justifyContent: "center" }}>
         
-        {/* CONTENEDOR DEL LOGIN */}
         <View style={styles.loginCard}>
-          
           {/* VIDEO COMO FONDO */}
           <Video
             source={require("../assets/images/world2.mp4")}
@@ -66,7 +93,6 @@ export default function Index() {
             style={StyleSheet.absoluteFill}
           />
           
-          {/* Overlay oscuro degradado para mejorar contraste */}
           <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(7, 11, 20, 0.6)' }]} />
 
           {/* CONTENIDO DEL FORMULARIO */}
@@ -74,8 +100,8 @@ export default function Index() {
             
             {/* HEADER ESTÉTICO */}
             <View style={styles.headerContainer}>
-              <View flex={1}>
-                <Text style={styles.welcomeText}>Bienvenido a</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.welcomeText}>Únete a</Text>
                 <Text style={styles.brandText}>GeoConnect</Text>
               </View>
               <Image
@@ -84,25 +110,57 @@ export default function Index() {
               />
             </View>
 
+            {/* 🔥 INPUTS REQUERIDOS */}
             <View style={styles.inputContainer}>
+              {/* Input nombre encima del correo */}
+              <TextInput
+                placeholder="Nombre"
+                placeholderTextColor="#64748b"
+                style={styles.input}
+                value={nombre}
+                onChangeText={setNombre}
+              />
               <TextInput
                 placeholder="Correo electrónico"
                 placeholderTextColor="#64748b"
                 style={styles.input}
+                value={correo}
+                onChangeText={setCorreo}
+                autoCapitalize="none"
+                keyboardType="email-address"
               />
               <TextInput
                 placeholder="Contraseña"
                 placeholderTextColor="#64748b"
                 secureTextEntry
                 style={styles.input}
+                value={contrasena}
+                onChangeText={setContrasena}
               />
             </View>
 
-            <TouchableOpacity activeOpacity={0.8} style={styles.buttonPrimary} onPress={() => router.push("/home")}>
-              <Text style={styles.buttonText}>Crear una cuenta</Text>
+            {/* 🔥 BOTÓN PRINCIPAL ADAPTADO */}
+            <TouchableOpacity 
+              activeOpacity={0.8} 
+              style={styles.buttonPrimary} 
+              onPress={handleRegister}
+              disabled={isLoading}
+            >
+              <Text style={styles.buttonText}>
+                {isLoading ? "Creando cuenta..." : "Crear cuenta"}
+              </Text>
             </TouchableOpacity>
 
-            
+            {/* BOTÓN SECUNDARIO PARA VOLVER */}
+            <TouchableOpacity 
+              activeOpacity={0.7} 
+              style={styles.buttonSecondary} 
+              onPress={() => router.replace("/login")}
+            >
+              <Text style={[styles.buttonText, { color: "#3b82f6" }]}>
+                ¿Ya tienes cuenta? Inicia sesión
+              </Text>
+            </TouchableOpacity>
 
           </View>
         </View>
@@ -112,32 +170,6 @@ export default function Index() {
 }
 
 const styles = StyleSheet.create({
-  splashOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "#0f172a",
-    zIndex: 99,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  splashAirplane: {
-    width: 200,
-    height: 200,
-    marginBottom: 10,
-  },
-  splashText: {
-    color: "white",
-    fontSize: 36,
-    fontWeight: "900",
-    letterSpacing: 5,
-    textTransform: "uppercase",
-  },
-  loaderLine: {
-    width: 50,
-    height: 3,
-    backgroundColor: "#3b82f6",
-    marginTop: 15,
-    borderRadius: 10,
-  },
   loginCard: {
     marginHorizontal: 20,
     borderRadius: 30,
@@ -161,17 +193,11 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "white",
   },
-  earthContainer: {
-    backgroundColor: "rgba(59, 130, 246, 0.1)",
-    borderRadius: 40,
-    padding: 5,
-  },
   earthGif: {
-  width: 65,
-  height: 65,
-  borderRadius: 50,
-  backgroundColor: "rgba(59, 130, 246, 0.1)",
-  padding: 5,
+    width: 65,
+    height: 65,
+    borderRadius: 50,
+    backgroundColor: "rgba(59, 130, 246, 0.1)",
   },
   inputContainer: {
     marginBottom: 10,
