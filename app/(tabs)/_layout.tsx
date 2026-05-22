@@ -1,49 +1,42 @@
- import { Tabs, Redirect } from "expo-router";
+import { Tabs, Redirect } from "expo-router";
 import React from "react";
-
-import { HapticTab } from "@/components/haptic-tab";
-import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
-
 import { useAuth } from "../../src/context/AuthContext";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function TabLayout() {
-
   const colorScheme = useColorScheme();
 
   const {
-    token,
+    isAuthenticated,
     isLoading,
   } = useAuth();
 
-  // Mientras verifica token
-  if (isLoading) {
-    return null;
-  }
+  // Esperar mientras carga AsyncStorage
+  if (isLoading) return null;
 
-  // Si NO hay token → fuera
-  if (!token) {
+  // Si NO está autenticado → login
+  if (!isAuthenticated) {
     return <Redirect href="/login" />;
   }
 
-  // Si hay token → acceso normal
   return (
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
         headerShown: false,
-        tabBarButton: HapticTab,
+        // Eliminamos tabBarButton: HapticTab para usar el botón nativo por defecto
       }}
     >
       <Tabs.Screen
         name="home"
         options={{
           title: "Home",
-          tabBarIcon: ({ color }) => (
-            <IconSymbol
-              size={28}
-              name="house.fill"
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              size={24}
+              name={focused ? "home" : "home-outline"}
               color={color}
             />
           ),
@@ -54,10 +47,24 @@ export default function TabLayout() {
         name="explore"
         options={{
           title: "Explore",
-          tabBarIcon: ({ color }) => (
-            <IconSymbol
-              size={28}
-              name="paperplane.fill"
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              size={24}
+              name={focused ? "compass" : "compass-outline"}
+              color={color}
+            />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: "Perfil",
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              size={24}
+              name={focused ? "person" : "person-outline"}
               color={color}
             />
           ),

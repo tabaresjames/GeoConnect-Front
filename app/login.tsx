@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { View, Text, TextInput, TouchableOpacity, Image, Animated, StyleSheet, Dimensions, Alert } from "react-native";
 import { Video, ResizeMode } from "expo-av";
 import { useRouter } from "expo-router";
-import { login } from "../src/services/authService";
+import { login as loginService } from "../src/services/authService"; // 🛠️ Renombrado para evitar colisiones
 import { useAuth } from "../src/context/AuthContext";
 
 const { width } = Dimensions.get("window");
@@ -12,7 +12,7 @@ export default function Index() {
   const router = useRouter();
   
   // Contexto y Estados del Login
-  const { login: saveLogin } = useAuth();
+  const { login: saveLogin } = useAuth(); // Esta es la función que guarda el token en el contexto global
   const [correo, setCorreo] = useState("");
   const [contrasena, setContrasena] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -53,17 +53,18 @@ export default function Index() {
 
       setIsLoading(true);
 
-      const response = await login({
+      // 🛠️ Llamamos al servicio renombrado pasando las credenciales
+      const response = await loginService({
         correo,
         contrasena,
       });
 
-      // Guardar token globalmente
+      // Guardar token globalmente en el contexto (disparará tu nueva lógica con decodeToken)
       await saveLogin(response.token);
 
       Alert.alert(
         "Bienvenido",
-        response.mensaje
+        response.mensaje || "Inicio de sesión exitoso"
       );
 
       router.replace("/home");
@@ -138,6 +139,7 @@ export default function Index() {
                 value={correo}
                 onChangeText={setCorreo}
                 autoCapitalize="none"
+                keyboardType="email-address"
               />
               <TextInput
                 placeholder="Contraseña"
@@ -160,10 +162,16 @@ export default function Index() {
               </Text>
             </TouchableOpacity>
 
-
-           {<TouchableOpacity activeOpacity={0.7} style={styles.buttonSecondary} onPress={() => router.push("/crear-cuenta")}>
-              <Text style={[styles.buttonText, { color: "#3b82f6" }]}>Crear una cuenta</Text>
-            </TouchableOpacity>}
+            {/* 🛠️ Corregido el envoltorio de llaves del botón secundario para evitar bugs visuales */}
+            <TouchableOpacity 
+              activeOpacity={0.7} 
+              style={styles.buttonSecondary} 
+              onPress={() => router.push("/crear-cuenta")}
+            >
+              <Text style={[styles.buttonText, { color: "#3b82f6" }]}>
+                Crear una cuenta
+              </Text>
+            </TouchableOpacity>
 
           </View>
         </View>
@@ -262,7 +270,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginTop: 15,
-    backgroundColor: "#fffaf0ed",
+    backgroundColor: "#1e293b", // Cambiado a un tono oscuro para mantener la estética cyberpunk/oscura de la app
   },
   buttonText: {
     color: "white",

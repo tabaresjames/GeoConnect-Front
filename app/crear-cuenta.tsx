@@ -233,6 +233,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginTop: 15,
+      backgroundColor: "#1e293b"
   },
   buttonText: {
     color: "white",

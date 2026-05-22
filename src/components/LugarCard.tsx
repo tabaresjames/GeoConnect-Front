@@ -1,11 +1,17 @@
+import React from "react";
 import { View, Text, Image, TouchableOpacity, Animated } from "react-native";
 import { useRouter } from "expo-router";
-import { useState, useRef,useContext } from "react";
+import { useRef, useContext } from "react";
 import { FavoritosContext } from "../context/FavoritosContext";
+
+// 💡 Quitamos 'useLocalSearchParams' de aquí porque esta tarjeta ENVÍA datos, no los recibe.
+
 export default function LugarCard({ lugar }: any) {
   const router = useRouter();
-  const { favoritos, toggleFavorito } = useContext(FavoritosContext) ;
-  const esFavorito = favoritos.includes(lugar.id);
+  const { favoritos, toggleFavorito } = useContext(FavoritosContext);
+
+  // 1️⃣ Sincronizado: Ahora evalúa usando idLugar
+  const esFavorito = favoritos.includes(lugar.idLugar);
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
   // 🔥 Animación del corazón
@@ -25,8 +31,16 @@ export default function LugarCard({ lugar }: any) {
   };
 
   return (
-    <TouchableOpacity onPress={() => router.push(`/lugar/${lugar.id}` as any)}>
-      
+    // 🚀 Navegación optimizada mandando los parámetros a la pantalla de detalle
+    <TouchableOpacity
+      onPress={() => router.push({
+        pathname: `/lugar/${lugar.idLugar}`,
+        params: {
+          nombre: lugar.nombreLugar,
+          imagen: lugar.fotoUrl
+        }
+      } as any)}
+    >
       <View
         style={{
           backgroundColor: "#1e293b",
@@ -39,7 +53,7 @@ export default function LugarCard({ lugar }: any) {
         {/* ❤️ BOTÓN FAVORITO */}
         <TouchableOpacity
           onPress={() => {
-            toggleFavorito(lugar.id);
+            toggleFavorito(lugar.idLugar);
             animarCorazon();
           }}
           style={{
@@ -62,18 +76,21 @@ export default function LugarCard({ lugar }: any) {
           </Animated.Text>
         </TouchableOpacity>
 
-        {/* IMAGEN */}
+        {/* 2️⃣ IMAGEN CON FALLBACK */}
         <Image
-          source={{ uri: lugar.imagen }}
+          source={{
+            uri: lugar.fotoUrl || "https://via.placeholder.com/300"
+          }}
           style={{ width: "100%", height: 180 }}
         />
 
         {/* INFO */}
         <View style={{ padding: 15 }}>
+          {/* 3️⃣ Sincronizado con la Base de Datos */}
           <Text
             style={{ color: "white", fontSize: 18, fontWeight: "bold" }}
           >
-            {lugar.nombre}
+            {lugar.nombreLugar}
           </Text>
 
           <View
@@ -81,18 +98,20 @@ export default function LugarCard({ lugar }: any) {
               flexDirection: "row",
               justifyContent: "space-between",
               alignItems: "center",
-              marginTop: 5,
+              marginTop: 10,
             }}
           >
-            <Text style={{ color: "#94a3b8" }}>
-              📍 {lugar.ubicacion}</Text>
+
+            <Text style={{ color: "#facc15", fontWeight: "bold" }}>
+              ⭐ {lugar.calificacionPromedio?.toFixed(1) || "0.0"}
+            </Text>
 
             <Text style={{ color: "#94a3b8" }}>
-              ⭐ {lugar.rating}
+              💬 {lugar.cantidadComentarios || 0}
             </Text>
-            
+
           </View>
-        </ View>
+        </View>
 
       </View>
 

@@ -1,123 +1,131 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { 
   View, 
   Text, 
   Image, 
-  TextInput, 
   TouchableOpacity, 
   ScrollView, 
-  StyleSheet 
+  StyleSheet,
+  ActivityIndicator
 } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { lugares } from "../../src/data/lugares";
+import { useAuth } from "../../src/context/AuthContext";
+import ComentariosModal from "../../src/components/ComentariosModal"; 
+import HybridMap from "../../src/components/Mapas/mapHibri"; 
+
+// 🚀 SOLUCIÓN: Quitamos axios directo e importamos tu servicio limpio
+import { getTodosLosLugares } from "../../src/services/lugarService"; 
 
 export default function LugarDetalle() {
   const { id } = useLocalSearchParams();
-  const [comentario, setComentario] = useState("");
+  const { user } = useAuth(); 
   
-  // Estado inicial de comentarios
-  const [comentarios, setComentarios] = useState([
-    { usuario: "James", texto: "Un lugar increíble para visitar 🔥" },
-    { usuario: "Laura", texto: "La vista desde arriba es espectacular 😍" }
-  ]);
+  const [lugar, setLugar] = useState<any>(null);
+  const [mostrarComentarios, setMostrarComentarios] = useState(false);
 
-  const lugar = lugares.find(l => l.id === Number(id));
+  // 🚀 Petición HTTP usando la arquitectura de servicios limpia
+  useEffect(() => {
+    const cargarLugar = async () => {
+      try {
+        // El servicio maneja de forma segura la petición a través de api.ts sin usar "window"
+        const lugares = await getTodosLosLugares();
+
+        // Buscamos el lugar que coincida con el ID que viene por parámetros
+        const encontrado = lugares.find(
+          (l: any) => l.idLugar === Number(id)
+        );
+
+        setLugar(encontrado);
+      } catch (error) {
+        console.log("ERROR DETALLE CON SERVICIO:", error);
+      }
+    };
+
+    if (id) {
+      cargarLugar();
+    }
+  }, [id]);
 
   if (!lugar) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.errorText}>Lugar no encontrado</Text>
+      <View style={[styles.container, styles.center]}>
+        <ActivityIndicator size="large" color="#38bdf8" />
+        <Text style={{ color: "#94a3b8", marginTop: 10 }}>Cargando destino turístico...</Text>
       </View>
     );
   }
 
-  const agregarComentario = () => {
-    if (comentario.trim() === "") return;
-
-    const nuevoComentario = {
-      usuario: "Invitado",
-      texto: comentario
-    };
-
-    setComentarios([nuevoComentario, ...comentarios]);
-    setComentario("");
-  };
-
   return (
-    <ScrollView style={styles.container}>
-      <Image source={{ uri: lugar.imagen }} style={styles.image} />
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      
+      <Image 
+        source={{ 
+          uri: lugar.fotoUrl || "https://via.placeholder.com/300" 
+        }} 
+        style={styles.image} 
+      />
 
       <View style={styles.contentContainer}>
-        <Text style={styles.title}>{lugar.nombre}</Text>
-        <Text style={styles.location}>📍 {lugar.ubicacion}</Text>
+        <Text style={styles.title}>{lugar.nombreLugar || "Lugar Turístico"}</Text>
+        
+        <Text style={styles.location}>🆔 Código del Lugar: {lugar.idLugar}</Text>
+
         <Text style={styles.description}>
-          {/* {lugar.descripcion || "Este es uno de los destinos turísticos más visitados. Ideal para explorar y disfrutar."} */}
+          ¡Bienvenido a uno de los destinos turísticos más destacados de nuestra guía! Explora y disfruta de todo lo que este maravilloso lugar tiene para ofrecerte.
         </Text>
 
         <View style={styles.divider} />
 
-        <Text style={styles.sectionTitle}>Comentarios 💬</Text>
-
-        <TextInput
-          value={comentario}
-          onChangeText={setComentario}
-          placeholder="Escribe un comentario..."
-          placeholderTextColor="#94a3b8"
-          style={styles.input}
+        <HybridMap 
+          destino={{
+            latitude: lugar.latitud,
+            longitude: lugar.longitud,
+          }}
         />
 
-        <TouchableOpacity onPress={agregarComentario} style={styles.button}>
-          <Text style={styles.buttonText}>Publicar comentario</Text>
+        <TouchableOpacity
+          onPress={() => setMostrarComentarios(true)}
+          style={styles.commentButton}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.commentButtonText}>
+            Ver comentarios 💬
+          </Text>
         </TouchableOpacity>
 
-        {/* Lista de Comentarios */}
-        <View style={styles.commentsList}>
-          {comentarios.map((item, index) => (
-            <View key={index} style={styles.commentCard}>
-              <Text style={styles.commentUser}>{item.usuario}</Text>
-              <Text style={styles.commentText}>{item.texto}</Text>
-            </View>
-          ))}
-        </View>
       </View>
+
+      <ComentariosModal
+        visible={mostrarComentarios}
+        onClose={() => setMostrarComentarios(false)}
+        idLugar={Number(lugar.idLugar)} 
+      />
+
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#0f172a" },
-  centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: "#0f172a" },
+  center: { justifyContent: "center", alignItems: "center" },
   image: { width: "100%", height: 250 },
   contentContainer: { padding: 20 },
   title: { color: "white", fontSize: 26, fontWeight: "bold" },
-  location: { color: "#94a3b8", marginTop: 10, fontSize: 16 },
-  description: { color: "white", marginTop: 20, lineHeight: 22 },
+  location: { color: "#94a3b8", marginTop: 8, fontSize: 14, fontWeight: "500" },
+  description: { color: "#cbd5e1", marginTop: 15, lineHeight: 22, fontSize: 15 },
   divider: { height: 1, backgroundColor: "#334155", marginVertical: 25 },
-  sectionTitle: { color: "white", fontSize: 22, fontWeight: "bold", marginBottom: 15 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#334155",
-    borderRadius: 15,
-    padding: 15,
-    color: "white",
+  commentButton: {
     backgroundColor: "#1e293b",
-  },
-  button: {
-    backgroundColor: "#3b82f6",
     padding: 15,
     borderRadius: 15,
-    marginTop: 10,
     alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.05)",
+    marginTop: 25
   },
-  buttonText: { color: "white", fontWeight: "bold" },
-  commentsList: { marginTop: 20 },
-  commentCard: {
-    backgroundColor: "#1e293b",
-    padding: 15,
-    borderRadius: 15,
-    marginBottom: 10,
+  commentButtonText: {
+    color: "white",
+    fontWeight: "bold",
+    fontSize: 16,
   },
-  commentUser: { color: "#3b82f6", fontWeight: "bold", marginBottom: 5 },
-  commentText: { color: "white", lineHeight: 20 },
-  errorText: { color: "white", fontSize: 18 }
 });

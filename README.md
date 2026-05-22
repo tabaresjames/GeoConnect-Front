@@ -1,74 +1,127 @@
+# GeoConnect Frontend
+
 # GeoConnect Frontend 🌍
 
-Aplicación móvil turística desarrollada con React Native y Expo.
+Aplicación móvil/web de turismo desarrollada con React Native + Expo.
 
-## Tecnologías utilizadas
+## 🚀 Tecnologías utilizadas
 
-- React Native
-- Expo
-- TypeScript
-- Expo Router
-- AsyncStorage
+* React Native
+* Expo
+* TypeScript
+* Expo Router
+* Axios
+* React Native Maps
+* React Leaflet
+* Context API
 
-## Funcionalidades actuales
+---
 
-✅ Login UI  
-✅ Home de lugares turísticos  
-✅ Navegación dinámica  
-✅ Favoritos persistentes  
-✅ Rating de lugares  
-✅ Pantalla detalle  
-✅ Comentarios mock  
+# 📦 Instalación
 
-## Funcionalidades pendientes
+## 1. Clonar el repositorio
 
-🔄 Integración backend (.NET API)  
-🔄 JWT Authentication  
-🔄 Consumo de lugares reales  
-🔄 Mapa interactivo  
-🔄 Galería de imágenes  
-🔄 Comentarios reales desde API  
-🔄 Categorías y filtros  
+```bash
+git clone https://github.com/TU-USUARIO/GeoConnect-Frontend.git
+```
 
-## Instalación
+---
+
+## 2. Entrar a la carpeta del proyecto
+
+```bash
+cd GeoConnect-Frontend
+```
+
+---
+
+## 3. Instalar dependencias
 
 ```bash
 npm install
+```
+
+---
+
+# ▶️ Ejecutar el proyecto
+
+## Iniciar Expo
+
+```bash
 npx expo start
-
-
----
-
-# 🧠 PARTE 5 — SEGUIMIENTO DEL PROYECTO
-
+```
 
 ---
 
-# ✅ FRONTEND — COMPLETADO
+# 📱 Ejecutar en celular
 
-```text id="7g4e7r"
-✔ Login UI
-✔ Home
-✔ Cards
-✔ Favoritos
-✔ Rating
-✔ Detalle
-✔ Comentarios
-✔ Navegación
+1. Descargar la app **Expo Go**
+2. Escanear el código QR generado por Expo
 
-🔄 FRONTEND — PENDIENTE
+---
 
-🔄 Mapa
-🔄 Galería
-🔄 Animaciones avanzadas
+# 💻 Ejecutar en navegador
 
-🔵 BACKEND — POR CONECTAR
+Presionar:
 
-🔵 Login JWT
-🔵 Lugares reales
-🔵 Comentarios reales
-🔵 Favoritos BD
-🔵 Categorías
-🔵 Filtros
-🔵 Ubicaciones reales
-🔄 Diseño responsive fino
+```bash
+w
+```
+
+o ejecutar:
+
+```bash
+npx expo start --web
+```
+
+---
+
+# 🌐 Configuración importante
+
+En el archivo de servicios //api.ts - comentarioService.ts  configurar la IP local del backend:
+
+```ts
+const API_URL = "http://TU-IP:5127/api";
+```
+
+Ejemplo:
+
+```ts
+const API_URL = "http://192.168.1.8:5127/api";
+```
+
+---
+
+# 🔥 Funcionalidades principales
+
+* Registro e inicio de sesión con JWT
+* Visualización de lugares turísticos
+* Sistema de favoritos
+* Comentarios por lugar
+* Geolocalización
+* Mapa interactivo
+* Lugares populares
+* Estadísticas turísticas
+
+---
+
+# 👨‍💻 Integrantes
+
+* James Esteban Tabares García
+* Yesid Maldona carvajar
+* Kevin  Jaramillo Arango 
+
+---
+
+# 📌 Nota
+
+El backend debe estar ejecutándose para que la aplicación funcione correctamente.
+
+ 
+### Enlance al youtube en donde mostramos la funcionalidad del aplicativo 
+
+- https://youtu.be/OykJPBDyBuc
+- https://youtu.be/PpPwWJGjNhk (Donde se puede ver con libertad el apartado de login-registro)
+
+### Enlance al github viejo con donde se presencia el proceso 
+- https://github.com/tabaresjames/GeoConnectFrontDEPRECATED
