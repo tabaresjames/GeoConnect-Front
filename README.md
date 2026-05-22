@@ -22,7 +22,7 @@ Aplicación móvil/web de turismo desarrollada con React Native + Expo.
 ## 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/TU-USUARIO/GeoConnect-Frontend.git
+[git clone https://github.com/TU-USUARIO/GeoConnect-Frontend.git](https://github.com/tabaresjames/GeoConnect-Front)
 ```
 
 ---
